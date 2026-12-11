@@ -13,6 +13,8 @@ using System.IO;
 //   2. Add a line to Sounds below: the command, the file name, its volume and its cooldown.
 //   3. Add the command to Unlocked below, if chat should have it straight away.
 //   4. Add the command to this action's trigger in Streamer.bot.
+//   5. Optionally give the sound a chat line (the last argument to Entry): it's posted in
+//      Twitch chat after the sound plays.
 // A sound whose file is missing is skipped and left off !sounds, so the list can run ahead of
 // the folder without breaking anything.
 //
@@ -38,19 +40,21 @@ public class CPHInline
 
     // The sounds chat can play right now, by command (without the !). Every other sound in
     // Sounds is locked. (A plain array: HashSet isn't available in Streamer.bot.)
-    private static readonly string[] Unlocked = { "oof", "bruh", "faaah", "meow" };
+    private static readonly string[] Unlocked = { "oof", "bruh", "faaah", "meow", "moo" };
 
     private class Sound
     {
         public string File;
         public float Volume;          // 0.0 silent to 1.0 full
         public int CooldownSeconds;   // this sound only
+        public string Chat;           // posted after the sound plays; null posts nothing
 
-        public Sound(string file, float volume, int cooldownSeconds)
+        public Sound(string file, float volume, int cooldownSeconds, string chat)
         {
             File = file;
             Volume = volume;
             CooldownSeconds = cooldownSeconds;
+            Chat = chat;
         }
     }
 
@@ -81,12 +85,14 @@ public class CPHInline
         Entry("heehee",          "michael-jackson-hee-hee.mp3", 0.56f, 60),
         Entry("getout",          "tuco-get-out.mp3",            0.31f, 60),
         // !rizz is taken by the rizz rating in commands/rate.cs.
-        Entry("rizzup",          "rizz-sound-effect.mp3",       0.27f, 60)
+        Entry("rizzup",          "rizz-sound-effect.mp3",       0.27f, 60),
+        // Tauren "pissed" line from WoW, +4 dB baked in when converted from .ogg.
+        Entry("moo",             "moo.mp3",                     0.75f, 60, "kingbre3Moo")
     };
 
-    private static KeyValuePair<string, Sound> Entry(string command, string file, float volume, int cooldownSeconds)
+    private static KeyValuePair<string, Sound> Entry(string command, string file, float volume, int cooldownSeconds, string chat = null)
     {
-        return new KeyValuePair<string, Sound>(command, new Sound(file, volume, cooldownSeconds));
+        return new KeyValuePair<string, Sound>(command, new Sound(file, volume, cooldownSeconds, chat));
     }
 
     // Persisted, so restarting Streamer.bot doesn't reset the cooldowns.
@@ -128,6 +134,7 @@ public class CPHInline
             return true;
 
         CPH.PlaySound(path, sound.Volume, false);
+        if (!string.IsNullOrEmpty(sound.Chat)) CPH.SendMessage(sound.Chat);
 
         if (!exempt)
         {

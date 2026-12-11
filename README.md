@@ -191,8 +191,10 @@ also ends, and the player who was waiting wins.
 2. Add a line to `Sounds` in `sfx.cs`: the command, the file name, the volume and the cooldown.
 3. Add the command to `Unlocked` in `sfx.cs` if chat should be able to play it.
 4. Add the command (e.g. `!bruh`) to the action's trigger, then paste `sfx.cs` in again.
+5. Optionally give it a chat line, the last argument of its `Sounds` line. It's posted after the
+   sound plays, in Twitch chat: `!moo` posts `kingbre3Moo`.
 
-Chat can only play the sounds in `Unlocked`: for now `!oof`, `!bruh`, `!faaah` and `!meow`. The
+Chat can only play the sounds in `Unlocked`: for now `!oof`, `!bruh`, `!faaah`, `!meow` and `!moo`. The
 other sounds stay in `Sounds` with their volumes, but they're locked: their commands do nothing
 and `!sounds` doesn't list them.
 
